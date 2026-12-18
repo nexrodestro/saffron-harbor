@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saffron Harbor — Duel of Three Tides</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #07131f; font-family: Georgia, 'Times New Roman', serif; color: #f3e9d2;
+         display: flex; align-items: flex-start; justify-content: center; height: 480px; overflow: hidden; }
+  #stage { position: relative; width: 1280px; height: 480px; overflow: hidden; flex: none;
+           background: radial-gradient(ellipse at 50% 38%, #14506e 0%, #0b3550 46%, #062238 78%, #04182a 100%);
+           border: 3px solid #c9973f; border-radius: 14px; box-shadow: 0 18px 60px rgba(0,0,0,.7); }
+  #stage::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background: repeating-linear-gradient(115deg, transparent 0 46px, rgba(255,255,255,.025) 46px 48px); }
+  .screen { position: absolute; inset: 0; display: none; }
+  .screen.active { display: block; }
+  button { font-family: inherit; cursor: pointer; }
+  /* ---------- title ---------- */
+  #screen-title { text-align: center; padding-top: 26px;
+    background: radial-gradient(ellipse at 50% 30%, rgba(245,166,35,.20), transparent 55%); }
+  .harbor-art { font-size: 44px; letter-spacing: 26px; color: #ffd97a; text-shadow: 0 3px 14px rgba(0,0,0,.6); }
+  h1.title { font-size: 66px; letter-spacing: 6px; color: #ffe9b0; line-height: 1.02;
+             text-shadow: 0 4px 0 #7a4a08, 0 8px 26px rgba(0,0,0,.65); }
+  .subtitle { font-size: 21px; letter-spacing: 7px; color: #9fd8ef; margin: 4px 0 10px; }
+  .cycle { font-size: 19px; color: #f3e9d2; margin-bottom: 14px; }
+  .cycle b.sun { color: #ffb84d; } .cycle b.wave { color: #5cc3f0; } .cycle b.leaf { color: #7ee2a0; }
+  .modes { display: flex; gap: 16px; justify-content: center; }
+  .mode-btn { width: 300px; padding: 13px 10px 11px; border-radius: 12px; border: 2px solid #c9973f;
+              background: linear-gradient(180deg, #17496b, #0c2f49); color: #f3e9d2; }
+  .mode-btn:hover, .mode-btn:focus { background: linear-gradient(180deg, #1f618d, #11405f); outline: 2px solid #ffd97a; }
+  .mode-btn .m-name { font-size: 24px; font-weight: bold; color: #ffe9b0; display: block; }
+  .mode-btn .m-desc { font-size: 14.5px; color: #bcd9e8; display: block; margin-top: 3px; line-height: 1.3; }
+  .title-foot { margin-top: 13px; font-size: 15px; color: #a8c8da; }
+  kbd { background: #0a2a42; border: 1px solid #4a7d9c; border-bottom-width: 3px; border-radius: 4px;
+        padding: 0 6px; font-family: inherit; color: #ffe9b0; }
+  /* ---------- table ---------- */
+  #topbar, #botbar { position: absolute; left: 0; right: 0; height: 58px; display: flex; align-items: center;
+                     gap: 14px; padding: 0 16px; background: rgba(3,20,34,.72); z-index: 3; }
+  #topbar { top: 0; border-bottom: 2px solid rgba(201,151,63,.55); }
+  #botbar { bottom: 0; border-top: 2px solid rgba(201,151,63,.55); }
+  .portrait { width: 44px; height: 44px; border-radius: 50%; flex: none; display: flex; align-items: center;
+              justify-content: center; font-size: 25px; border: 2px solid #c9973f; background: #0e3a56; }
+  .who { min-width: 210px; }
+  .who .name { font-size: 20px; font-weight: bold; color: #ffe9b0; line-height: 1.05; }
+  .who .role { font-size: 13px; color: #9fd8ef; }
+  .lifebox { min-width: 240px; }
+  .lifeline { font-size: 19px; font-weight: bold; }
+  .lifeline .heart { color: #ff6b7a; } .lifeline .shield { color: #8fd3ff; font-size: 16px; }
+  .lifebar { height: 11px; border: 1px solid #c9973f; border-radius: 6px; background: #122b3d; overflow: hidden; margin-top: 2px; }
+  .lifefill { height: 100%; background: linear-gradient(90deg, #d84a5a, #ff8a5c); transition: width .45s; }
+  .lifefill.player { background: linear-gradient(90deg, #3fae6a, #9be15d); }
+  .stat { text-align: center; min-width: 74px; }
+  .stat .v { font-size: 21px; font-weight: bold; color: #ffe9b0; line-height: 1; }
+  .stat .k { font-size: 11px; letter-spacing: 1.5px; color: #9fd8ef; }
+  .energy { font-size: 19px; letter-spacing: 2px; color: #ffd97a; min-width: 150px; }
+  .energy .off { color: #33566e; }
+  .spacer { flex: 1; }
+  .small-btn { background: #123c5c; color: #f3e9d2; border: 1.5px solid #c9973f; border-radius: 8px;
+               padding: 7px 13px; font-size: 15px; }
+  .small-btn:hover { background: #1a527c; }
+  #rival-hand { position: absolute; top: 62px; left: 0; right: 0; display: flex; justify-content: center; gap: 7px; z-index: 2; }
+  .card-back { width: 46px; height: 60px; border-radius: 7px; border: 2px solid #c9973f;
+               background: repeating-linear-gradient(45deg, #7a2e4d 0 8px, #5d2140 8px 16px);
+               display: flex; align-items: center; justify-content: center; font-size: 24px; color: #ffd97a;
+               box-shadow: 0 4px 10px rgba(0,0,0,.5); }
+  #table-mid { position: absolute; top: 120px; left: 0; right: 0; height: 156px; display: flex;
+               align-items: center; justify-content: center; gap: 22px; z-index: 2; }
+  .trick-slot { text-align: center; }
+  .trick-slot .slot-label { font-size: 13px; letter-spacing: 2px; color: #9fd8ef; margin-bottom: 4px; }
+  .slot-empty { width: 102px; height: 132px; border-radius: 10px; border: 2.5px dashed rgba(201,151,63,.65);
+                display: flex; align-items: center; justify-content: center; font-size: 34px; color: rgba(255,217,122,.5);
+                background: rgba(4,26,42,.45); }
+  #vs { text-align: center; width: 210px; }
+  #vs .round { font-size: 15px; letter-spacing: 2px; color: #9fd8ef; }
+  #vs .banner { font-size: 27px; font-weight: bold; color: #ffe9b0; min-height: 64px; line-height: 1.15;
+                text-shadow: 0 3px 10px rgba(0,0,0,.7); }
+  #vs .pips { font-size: 17px; letter-spacing: 3px; }
+  #log { position: absolute; right: 14px; top: 132px; width: 252px; z-index: 2; font-size: 14px;
+         color: #cfe6f2; line-height: 1.42; background: rgba(3,20,34,.55); border: 1px solid rgba(201,151,63,.4);
+         border-radius: 9px; padding: 8px 11px; min-height: 150px; }
+  #log .log-head { color: #ffd97a; letter-spacing: 2px; font-size: 12px; margin-bottom: 3px; }
+  #rules { position: absolute; left: 14px; top: 132px; width: 212px; z-index: 2; font-size: 14.5px;
+           color: #cfe6f2; line-height: 1.5; background: rgba(3,20,34,.55);
+           border: 1px solid rgba(201,151,63,.4); border-radius: 9px; padding: 8px 11px; }
+  #rules .log-head { color: #ffd97a; letter-spacing: 2px; font-size: 12px; }
+  #player-hand { position: absolute; bottom: 62px; left: 0; right: 0; display: flex; justify-content: center;
+                 gap: 10px; z-index: 2; }
+  /* ---------- cards ---------- */
+  .card { width: 102px; height: 132px; border-radius: 10px; border: 2.5px solid #2b2b2b; position: relative;
+          background: linear-gradient(165deg, #fff8e6, #f0dfba); color: #26221a; padding: 5px 7px;
+          box-shadow: 0 6px 14px rgba(0,0,0,.55); text-align: left; flex: none; }
+  .card .corner { display: flex; justify-content: space-between; align-items: flex-start; }
+  .card .value { font-size: 31px; font-weight: bold; line-height: .95; }
+  .card .cost { background: #123c5c; color: #ffd97a; border-radius: 50%; width: 27px; height: 27px;
+                display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: bold;
+                border: 1.5px solid #c9973f; }
+  .card .glyph { font-size: 33px; text-align: center; line-height: 1.05; }
+  .card .cname { font-size: 13px; font-weight: bold; text-align: center; line-height: 1.1; min-height: 27px; }
+  .card .ability { font-size: 11px; text-align: center; letter-spacing: .4px; border-top: 1px solid #c9b183;
+                   padding-top: 2px; line-height: 1.2; }
+  .card.sun  { border-color: #b96a06; } .card.sun .value, .card.sun .glyph { color: #c96a00; }
+  .card.wave { border-color: #0d5a86; } .card.wave .value, .card.wave .glyph { color: #0d6ea8; }
+  .card.leaf { border-color: #1e6b3a; } .card.leaf .value, .card.leaf .glyph { color: #1e7a40; }
+  button.card { transition: transform .13s; }
+  button.card:hover:not(:disabled), button.card.selected { transform: translateY(-13px); outline: 3px solid #ffd97a; }
+  button.card:disabled { filter: grayscale(.75) brightness(.72); cursor: not-allowed; }
+  .card .keyhint { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%);
+                   background: #0a2a42; color: #ffe9b0; border: 1px solid #c9973f; border-radius: 4px;
+                   font-size: 12px; padding: 0 6px; }
+  .eff { font-size: 16px; font-weight: bold; color: #ffd97a; margin-top: 3px; min-height: 20px; }
+  /* ---------- end ---------- */
+  #screen-end { text-align: center; padding-top: 44px;
+    background: radial-gradient(ellipse at 50% 32%, rgba(245,166,35,.22), transparent 58%); }
+  #screen-end.loss { background: radial-gradient(ellipse at 50% 32%, rgba(216,74,90,.20), transparent 58%); }
+  .end-glyph { font-size: 62px; color: #ffd97a; text-shadow: 0 4px 18px rgba(0,0,0,.6); }
+  #screen-end.loss .end-glyph { color: #ff8a96; }
+  h2.end-title { font-size: 58px; letter-spacing: 5px; color: #ffe9b0; text-shadow: 0 4px 0 #7a4a08, 0 8px 24px rgba(0,0,0,.65); }
+  .end-line { font-size: 20px; color: #cfe6f2; margin: 8px 0 16px; }
+  .end-stats { display: flex; gap: 14px; justify-content: center; margin-bottom: 20px; }
+  .end-stat { background: rgba(3,20,34,.65); border: 1.5px solid #c9973f; border-radius: 10px; padding: 9px 20px; }
+  .end-stat .v { font-size: 30px; font-weight: bold; color: #ffe9b0; }
+  .end-stat .k { font-size: 12px; letter-spacing: 2px; color: #9fd8ef; }
+  .big-btn { background: linear-gradient(180deg, #e0a83c, #b97e14); color: #241a04; border: 2px solid #ffe9b0;
+             border-radius: 11px; padding: 13px 30px; font-size: 21px; font-weight: bold; margin: 0 7px; }
+  .big-btn.alt { background: linear-gradient(180deg, #1f618d, #11405f); color: #f3e9d2; border-color: #c9973f; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- TITLE -->
+  <section id="screen-title" class="screen">
+    <div class="harbor-art">☀ ≋ ❦</div>
+    <h1 class="title">SAFFRON HARBOR</h1>
+    <div class="subtitle">DUEL OF THREE TIDES</div>
+    <div class="cycle"><b class="sun">☀ SUN</b> scorches <b class="leaf">❦ LEAF</b> &nbsp;·&nbsp;
+      <b class="leaf">❦ LEAF</b> drinks <b class="wave">≋ WAVE</b> &nbsp;·&nbsp;
+      <b class="wave">≋ WAVE</b> douses <b class="sun">☀ SUN</b> &nbsp;—&nbsp; suit edge = <b>+3</b></div>
+    <div class="modes">
+      <button class="mode-btn" id="btn-campaign"><span class="m-name">⚓ Campaign</span>
+        <span class="m-desc" id="campaign-desc">Five harbor rivals, each sharper than the last. Beat the Warden.</span></button>
+      <button class="mode-btn" id="btn-quick"><span class="m-name">≋ Quick Duel</span>
+        <span class="m-desc">One duel vs Captain Saro. First to empty the rival's life wins.</span></button>
+      <button class="mode-btn" id="btn-endless"><span class="m-name">☀ Endless Streak</span>
+        <span class="m-desc">Win, heal a little, face a stronger rival. How long is your streak?</span></button>
+    </div>
+    <div class="title-foot">Click a card or press <kbd>1</kbd>–<kbd>6</kbd> · <kbd>D</kbd> discard for energy ·
+      <kbd>M</kbd> sound · <kbd>R</kbd> restart &nbsp;·&nbsp; <span id="title-record"></span></div>
+  </section>
+
+  <!-- TABLE -->
+  <section id="screen-table" class="screen">
+    <div id="topbar">
+      <div class="portrait" id="rival-portrait">≋</div>
+      <div class="who"><div class="name" id="rival-name">Rival</div><div class="role" id="rival-role"></div></div>
+      <div class="lifebox"><div class="lifeline"><span class="heart">♥</span> <span id="rival-life">26</span>
+        <span class="shield" id="rival-shield"></span></div>
+        <div class="lifebar"><div class="lifefill" id="rival-lifefill"></div></div></div>
+      <div class="stat"><div class="v" id="rival-score">0</div><div class="k">SCORE</div></div>
+      <div class="stat"><div class="v" id="rival-deck">21</div><div class="k">DECK</div></div>
+      <div class="spacer"></div>
+      <div class="stat"><div class="v" id="mode-label">DUEL</div><div class="k">MODE</div></div>
+      <button class="small-btn" id="btn-sound">♪ Sound</button>
+      <button class="small-btn" id="btn-quit">✕ Quit</button>
+    </div>
+    <div id="rival-hand"></div>
+    <div id="rules"><div class="log-head">HOW A TRICK WORKS</div>
+      Higher value wins · suit edge <b>+3</b> · winner deals the gap <b>+2</b> damage.<br>
+      <b>9</b> Aegis shield · <b>7–8</b> Surge draw · <b>4–6</b> Mend heal · <b>1–3</b> Trick steal energy.<br>
+      Win twice with one suit for <b>momentum +1</b>.</div>
+    <div id="table-mid">
+      <div class="trick-slot"><div class="slot-label">YOUR CARD</div><div id="slot-player"></div>
+        <div class="eff" id="eff-player"></div></div>
+      <div id="vs"><div class="round" id="round-label">ROUND 1 / 12</div>
+        <div class="banner" id="banner">Play a card!</div>
+        <div class="pips" id="pips"></div></div>
+      <div class="trick-slot"><div class="slot-label">RIVAL CARD</div><div id="slot-rival"></div>
+        <div class="eff" id="eff-rival"></div></div>
+    </div>
+    <div id="log"><div class="log-head">DUEL LOG</div><div id="log-lines"></div></div>
+    <div id="player-hand"></div>
+    <div id="botbar">
+      <div class="portrait">☀</div>
+      <div class="who"><div class="name">You — Harbor Challenger</div><div class="role" id="player-role">Trick duelist</div></div>
+      <div class="lifebox"><div class="lifeline"><span class="heart">♥</span> <span id="player-life">24</span>
+        <span class="shield" id="player-shield"></span></div>
+        <div class="lifebar"><div class="lifefill player" id="player-lifefill"></div></div></div>
+      <div class="energy" id="player-energy"></div>
+      <div class="stat"><div class="v" id="player-score">0</div><div class="k">SCORE</div></div>
+      <div class="stat"><div class="v" id="player-deck">21</div><div class="k">DECK</div></div>
+      <div class="spacer"></div>
+      <button class="small-btn" id="btn-discard">Discard mode (D): off</button>
+    </div>
+  </section>
+
+  <!-- END -->
+  <section id="screen-end" class="screen">
+    <div class="end-glyph" id="end-glyph">♛</div>
+    <h2 class="end-title" id="end-title">VICTORY!</h2>
+    <div class="end-line" id="end-line"></div>
+    <div class="end-stats" id="end-stats"></div>
+    <div>
+      <button class="big-btn" id="btn-next">Next rival →</button>
+      <button class="big-btn alt" id="btn-rematch">Rematch (R)</button>
+      <button class="big-btn alt" id="btn-menu">Harbor menu</button>
+    </div>
+  </section>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
