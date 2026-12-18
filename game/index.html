@@ -76,11 +76,11 @@
   #vs .banner { font-size: 27px; font-weight: bold; color: #ffe9b0; min-height: 64px; line-height: 1.15;
                 text-shadow: 0 3px 10px rgba(0,0,0,.7); }
   #vs .pips { font-size: 17px; letter-spacing: 3px; }
-  #log { position: absolute; right: 14px; top: 132px; width: 252px; z-index: 2; font-size: 14px;
+  #log { position: absolute; right: 12px; top: 132px; width: 224px; z-index: 2; font-size: 13px;
          color: #cfe6f2; line-height: 1.42; background: rgba(3,20,34,.55); border: 1px solid rgba(201,151,63,.4);
          border-radius: 9px; padding: 8px 11px; min-height: 150px; }
   #log .log-head { color: #ffd97a; letter-spacing: 2px; font-size: 12px; margin-bottom: 3px; }
-  #rules { position: absolute; left: 14px; top: 132px; width: 212px; z-index: 2; font-size: 14.5px;
+  #rules { position: absolute; left: 12px; top: 132px; width: 196px; z-index: 2; font-size: 13.5px;
            color: #cfe6f2; line-height: 1.5; background: rgba(3,20,34,.55);
            border: 1px solid rgba(201,151,63,.4); border-radius: 9px; padding: 8px 11px; }
   #rules .log-head { color: #ffd97a; letter-spacing: 2px; font-size: 12px; }
@@ -102,7 +102,11 @@
   .card.sun  { border-color: #b96a06; } .card.sun .value, .card.sun .glyph { color: #c96a00; }
   .card.wave { border-color: #0d5a86; } .card.wave .value, .card.wave .glyph { color: #0d6ea8; }
   .card.leaf { border-color: #1e6b3a; } .card.leaf .value, .card.leaf .glyph { color: #1e7a40; }
-  button.card { transition: transform .13s; }
+  button.card { transition: transform .13s; width: 112px; height: 144px; }
+  button.card .value { font-size: 35px; }
+  button.card .glyph { font-size: 38px; }
+  button.card .cname { font-size: 14px; }
+  button.card .ability { font-size: 11.5px; }
   button.card:hover:not(:disabled), button.card.selected { transform: translateY(-13px); outline: 3px solid #ffd97a; }
   button.card:disabled { filter: grayscale(.75) brightness(.72); cursor: not-allowed; }
   .card .keyhint { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%);
