@@ -15,6 +15,17 @@ Ability bands add depth: **9** Aegis shield, **7–8** Surge draw, **4–6** Men
 heal, **1–3** Trick steals energy on a loss. Repeating a winning suit earns
 momentum +1. Discard once per round to recharge energy.
 
+## Relic draft, intent & fatigue
+Win a duel and the harbor offers a **draft of 3 relics** (12 total,
+common/rare/epic, rarity-weighted, never twice in one run): suit charms,
+shield bells, momentum keys and more, carried through the campaign or
+streak. The table telegraphs the rival's **intent** — the suit their hand
+threatens most — and from round 9 **harbor fatigue** adds +1 damage so
+duels close instead of stalling. Every duel ends with a run summary
+(damage race, best trick, suit record, abilities fired); defeat names the
+suit that beat you and its counter. The title screen shows the full
+**campaign map**: five rivals with life totals and AI tiers.
+
 ## Modes
 - **Campaign** — five rivals (Pippa the Porter → The Harbor Warden), rising
   life and AI depth, progression saved locally.

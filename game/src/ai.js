@@ -53,6 +53,20 @@ export function scoreCandidate(card, ctx) {
   return score;
 }
 
+// Readable intent: the suit the rival's hand threatens most right now,
+// weighted by card value and affordability. The table telegraphs it, so
+// counter-play is a real decision instead of a guess — the AI still picks
+// its actual card by expected value, intent only reports the pressure.
+export function rivalIntent(rival) {
+  const pressure = { sun: 0, wave: 0, leaf: 0 };
+  for (const card of rival.hand)
+    pressure[card.suit] += card.value * (card.cost <= rival.energy ? 1 : 0.35);
+  const suit = SUIT_KEYS.reduce((a, k) => pressure[k] > pressure[a] ? k : a, 'sun');
+  const strongest = rival.hand.filter(c => c.suit === suit)
+    .reduce((m, c) => Math.max(m, c.value), 0);
+  return { suit, pressure: Math.round(pressure[suit]), strongest };
+}
+
 // Choose a card index, or -1 to discard-and-recharge when nothing is playable
 // or every play is deeply losing at higher depth.
 export function chooseRivalCard(rival, player, state, rng) {
